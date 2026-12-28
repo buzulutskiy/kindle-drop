@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kindle Drop">
+  <meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
+  <title>Kindle Drop</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-soft: #EFECE5;
+      --text: #181818;
+      --muted: #6E6A63;
+      --border: #E2DED5;
+      --accent: #181818;
+      --accent-fg: #FFFFFF;
+      --ok: #266A3E;
+      --ok-bg: #E7F4EC;
+      --err: #A52A2A;
+      --err-bg: #FCECEC;
+      --radius: 16px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141414;
+        --surface: #1F1F1E;
+        --surface-soft: #282725;
+        --text: #F2F0EB;
+        --muted: #9E9990;
+        --border: #32312E;
+        --accent: #F2F0EB;
+        --accent-fg: #141414;
+        --ok: #6AD28E;
+        --ok-bg: #1B2E22;
+        --err: #F08080;
+        --err-bg: #321C1C;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+    }
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 28px);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { opacity: 0.7; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 1.5px dashed var(--border);
+      border-radius: 13px;
+      padding: 30px 16px;
+      cursor: pointer;
+      background: var(--bg);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--surface-soft);
+    }
+    .dropzone-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+    .dropzone-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .dropzone-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    input[type="file"] { display: none; }
+    .file-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 14px;
+    }
+    .file-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .file-name {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-size {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .rm-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      padding: 6px;
+      cursor: pointer;
+    }
+    .btn {
+      appearance: none;
+      border: none;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      background: var(--accent);
+      color: var(--accent-fg);
+      cursor: pointer;
+      margin-top: 14px;
+      transition: opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn:active:not(:disabled) { opacity: 0.8; }
+    .btn-ghost {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+    .status {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      display: none;
+    }
+    .status.show { display: block; }
+    .status.ok { background: var(--ok-bg); color: var(--ok); }
+    .status.err { background: var(--err-bg); color: var(--err); }
+    .status.info { background: var(--surface-soft); color: var(--text); }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .mini-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+    .empty {
+      font-size: 13.5px;
+      color: var(--muted);
+      text-align: center;
+      padding: 12px 4px;
+    }
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+    label.field-label:first-of-type { margin-top: 0; }
+    input.text-input {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .hint {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 8px 0 0;
+    }
+    .hint a { color: var(--text); font-weight: 500; }
+    .hidden { display: none !important; }
+    .foot-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <img src="icon.svg" alt="Kindle Drop">
+        <h1>Kindle Drop</h1>
+      </div>
+      <button class="icon-btn" id="settingsBtn" title="Настройки" aria-label="Настройки">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Setup / Settings Card -->
+    <section class="card hidden" id="settingsCard">
+      <div class="section-head">
+        <span class="section-title">Подключение к очереди</span>
+        <button class="mini-btn hidden" id="closeSettingsBtn">Закрыть</button>
+      </div>
+      <label class="field-label" for="repoInput">Приватный репозиторий</label>
+      <input class="text-input" id="repoInput" type="text" placeholder="buzulutskiy/kindle-inbox" autocomplete="off" spellcheck="false">
+      <label class="field-label" for="tokenInput">GitHub Token (хранится только на этом устройстве)</label>
+      <input class="text-input" id="tokenInput" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+      <p class="hint">
+        Создай <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token</a> только для репозитория <strong>kindle-inbox</strong> с правом <strong>Contents: Read and write</strong>.
+      </p>
+      <button class="btn" id="saveSettingsBtn">Сохранить и проверить</button>
+      <div class="status" id="settingsStatus"></div>
+    </section>
+
+    <!-- Main Upload Card -->
+    <main id="mainView" class="hidden">
+      <section class="card">
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <div class="dropzone-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div class="dropzone-title">Выбрать книгу</div>
+          <div class="dropzone-sub">EPUB, FB2, MOBI, PDF · можно несколько</div>
+          <input type="file" id="fileInput" multiple accept=".epub,.fb2,.mobi,.azw3,.pdf,.txt,application/epub+zip">
+        </label>
+
+        <div class="file-list" id="selectedList"></div>
+        <button class="btn" id="sendBtn" disabled>Отправить на Kindle</button>
+        <div class="status" id="uploadStatus"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <span class="section-title">В очереди на Kindle</span>
+          <button class="mini-btn" id="refreshBtn">Обновить</button>
+        </div>
+        <div id="queueList" class="file-list">
+          <div class="empty">Загрузка…</div>
+        </div>
+      </section>
+
+      <p class="foot-note">
+        Включи Wi-Fi на Kindle — книги автоматически скачаются на полку и исчезнут из очереди.
+      </p>
+    </main>
+  </div>
+
+  <script>
+    const DEFAULT_REPO = "buzulutskiy/kindle-inbox";
+    const INBOX_DIR = "inbox";
+    const LS_REPO = "kindle_drop_repo";
+    const LS_TOKEN = "kindle_drop_token";
+
+    const $ = (id) => document.getElementById(id);
+    const settingsCard = $("settingsCard");
+    const mainView = $("mainView");
+    const settingsBtn = $("settingsBtn");
+    const closeSettingsBtn = $("closeSettingsBtn");
+    const repoInput = $("repoInput");
+    const tokenInput = $("tokenInput");
+    const saveSettingsBtn = $("saveSettingsBtn");
+    const settingsStatus = $("settingsStatus");
+    const dropzone = $("dropzone");
+    const fileInput = $("fileInput");
+    const selectedList = $("selectedList");
+    const sendBtn = $("sendBtn");
+    const uploadStatus = $("uploadStatus");
+    const queueList = $("queueList");
+    const refreshBtn = $("refreshBtn");
+
+    let pendingFiles = [];
+
+    function getConfig() {
+      return {
+        repo: (localStorage.getItem(LS_REPO) || DEFAULT_REPO).trim(),
+        token: (localStorage.getItem(LS_TOKEN) || "").trim(),
+      };
+    }
+
+    function fmtSize(bytes) {
+      if (bytes < 1024) return bytes + " Б";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " КБ";
+      return (bytes / (1024 * 1024)).toFixed(2) + " МБ";
+    }
+
+    function setStatus(el, msg, type = "info") {
+      if (!msg) {
+        el.className = "status";
+        el.textContent = "";
+        return;
+      }
+      el.className = `status show ${type}`;
+      el.textContent = msg;
+    }
+
+    function encodePath(path) {
+      return path.split("/").map(encodeURIComponent).join("/");
+    }
+
+    async function ghFetch(apiPath, opts = {}) {
+      const { token } = getConfig();
+      const res = await fetch(`https://api.github.com${apiPath}`, {
+        ...opts,
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${token}`,
+          "X-GitHub-Api-Version": "2022-11-28",
+          ...(opts.headers || {}),
+        },
+      });
+      return res;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const s = String(reader.result || "");
+          const idx = s.indexOf(",");
+          resolve(idx >= 0 ? s.slice(idx + 1) : s);
+        };
+        reader.onerror = () => reject(reader.error || new Error("Не удалось прочитать файл"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderSelected() {
+      selectedList.innerHTML = "";
+      pendingFiles.forEach((f, idx) => {
+        const row = document.createElement("div");
+        row.className = "file-item";
+        row.innerHTML = `
+          <div class="file-meta">
+            <div class="file-name"></div>
+            <div class="file-size"></div>
+          </div>
+          <button class="rm-btn" aria-label="Убрать">&times;</button>
+        `;
+        row.querySelector(".file-name").textContent = f.name;
+        row.querySelector(".file-size").textContent = fmtSize(f.size);
+        row.querySelector(".rm-btn").onclick = () => {
+          pendingFiles.splice(idx, 1);
+          renderSelected();
+        };
+        selectedList.appendChild(row);
+      });
+      sendBtn.disabled = pendingFiles.length === 0;
+      sendBtn.textContent = pendingFiles.length > 1
+        ? `Отправить книги (${pendingFiles.length})`
+        : "Отправить на Kindle";
+    }
+
+    function addFiles(list) {
+      const existing = new Set(pendingFiles.map(f => f.name + ":" + f.size));
+      for (const f of Array.from(list || [])) {
+        if (!f || !f.name) continue;
+        if (!existing.has(f.name + ":" + f.size)) {
+          pendingFiles.push(f);
+          existing.add(f.name + ":" + f.size);
+        }
+      }
+      renderSelected();
+      setStatus(uploadStatus, "");
+    }
+
+    async function loadQueue() {
+      const { repo, token } = getConfig();
+      if (!token) return;
+      queueList.innerHTML = `<div class="empty">Проверяем очередь…</div>`;
+      try {
+        const res = await ghFetch(`/repos/${repo}/contents/${INBOX_DIR}?t=${Date.now()}`);
+        if (res.status === 404) {
+          queueList.innerHTML = `<div class="empty">Очередь пуста — все книги уже на Kindle</div>`;
+          return;
+        }
+        if (!res.ok) throw new Error(`Ошибка GitHub (${res.status})`);
+        const items = (await res.json()).filter(x => x.type === "file" && !x.name.startsWith("."));
+        if (items.length === 0) {
+          queueList.innerHTML = `<div class="empty">Очередь пуста — все книги уже на Kindle</div>`;
+          return;
+        }
+        queueList.innerHTML = "";
+        for (const item of items) {
+          const row = document.createElement("div");
+          row.className = "file-item";
+          row.innerHTML = `
+            <div class="file-meta">
+              <div class="file-name"></div>
+              <div class="file-size"></div>
+            </div>
+            <button class="rm-btn" title="Удалить из очереди">&times;</button>
+          `;
+          row.querySelector(".file-name").textContent = item.name;
+          row.querySelector(".file-size").textContent = fmtSize(item.size);
+          row.querySelector(".rm-btn").onclick = async () => {
+            row.style.opacity = "0.4";
+            try {
+              const delRes = await ghFetch(`/repos/${repo}/contents/${encodePath(item.path)}`, {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: `Remove ${item.name}`, sha: item.sha }),
+              });
+              if (!delRes.ok) throw new Error("Не удалось удалить");
+              await loadQueue();
+            } catch (e) {
+              row.style.opacity = "1";
+              setStatus(uploadStatus, e.message, "err");
+            }
+          };
+          queueList.appendChild(row);
+        }
+      } catch (e) {
+        queueList.innerHTML = `<div class="empty">Не удалось загрузить очередь: ${e.message}</div>`;
+      }
+    }
+
+    async function uploadAll() {
+      const { repo } = getConfig();
+      if (!pendingFiles.length) return;
+      sendBtn.disabled = true;
+      let done = 0;
+      try {
+        for (const f of pendingFiles) {
+          if (f.size > 50 * 1024 * 1024) {
+            throw new Error(`Файл «${f.name}» больше 50 МБ — слишком большой для веб-загрузки`);
+          }
+          setStatus(uploadStatus, `Отправляю ${done + 1} из ${pendingFiles.length}: ${f.name}…`, "info");
+          const safeName = f.name.replace(/[\/\\]/g, "_").trim();
+          const fullPath = `${INBOX_DIR}/${safeName}`;
+          const content = await fileToBase64(f);
+
+          // Check if file already exists to include sha
+          let sha;
+          const chk = await ghFetch(`/repos/${repo}/contents/${encodePath(fullPath)}`);
+          if (chk.ok) {
+            const j = await chk.json();
+            sha = j.sha;
+          }
+
+          const payload = {
+            message: `Add book: ${safeName}`,
+            content,
+            ...(sha ? { sha } : {}),
+          };
+          const put = await ghFetch(`/repos/${repo}/contents/${encodePath(fullPath)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!put.ok) {
+            const errBody = await put.text();
+            throw new Error(`Ошибка загрузки (${put.status}): ${errBody.slice(0, 140)}`);
+          }
+          done++;
+        }
+        pendingFiles = [];
+        fileInput.value = "";
+        renderSelected();
+        setStatus(
+          uploadStatus,
+          done === 1
+            ? "Книга отправлена! Включи Wi-Fi на Kindle — она сама появится на полке."
+            : `Отправлено книг: ${done}. Включи Wi-Fi на Kindle — они сами появятся на полке.`,
+          "ok"
+        );
+        await loadQueue();
+      } catch (e) {
+        setStatus(uploadStatus, e.message, "err");
+        sendBtn.disabled = pendingFiles.length === 0;
+      }
+    }
+
+    function showView(openSettings = false) {
+      const { repo, token } = getConfig();
+      repoInput.value = repo;
+      tokenInput.value = token;
+      const configured = Boolean(token);
+      if (!configured || openSettings) {
+        settingsCard.classList.remove("hidden");
+        closeSettingsBtn.classList.toggle("hidden", !configured);
+        mainView.classList.toggle("hidden", !configured);
+      } else {
+        settingsCard.classList.add("hidden");
+        mainView.classList.remove("hidden");
+        loadQueue();
+      }
+    }
+
+    // Also support one-tap setup URL hash: #token=...&repo=... (stripped immediately from URL bar)
+    (function checkHashSetup() {
+      if (location.hash && location.hash.includes("token=")) {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const t = params.get("token");
+        const r = params.get("repo");
+        if (t) localStorage.setItem(LS_TOKEN, t.trim());
+        if (r) localStorage.setItem(LS_REPO, r.trim());
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    })();
+
+    settingsBtn.onclick = () => showView(settingsCard.classList.contains("hidden"));
+    closeSettingsBtn.onclick = () => showView(false);
+
+    saveSettingsBtn.onclick = async () => {
+      const repo = (repoInput.value || DEFAULT_REPO).trim();
+      const token = (tokenInput.value || "").trim();
+      if (!token) {
+        setStatus(settingsStatus, "Вставь GitHub Token", "err");
+        return;
+      }
+      localStorage.setItem(LS_REPO, repo);
+      localStorage.setItem(LS_TOKEN, token);
+      setStatus(settingsStatus, "Проверяю доступ к репозиторию…", "info");
+      try {
+        const res = await ghFetch(`/repos/${repo}`);
+        if (!res.ok) throw new Error(`Нет доступа к ${repo} (код ${res.status})`);
+        setStatus(settingsStatus, "Подключено!", "ok");
+        setTimeout(() => {
+          setStatus(settingsStatus, "");
+          showView(false);
+        }, 500);
+      } catch (e) {
+        setStatus(settingsStatus, e.message, "err");
+      }
+    };
+
+    fileInput.onchange = (e) => addFiles(e.target.files);
+    dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add("dragover"); };
+    dropzone.ondragleave = () => dropzone.classList.remove("dragover");
+    dropzone.ondrop = (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      addFiles(e.dataTransfer.files);
+    };
+    sendBtn.onclick = uploadAll;
+    refreshBtn.onclick = loadQueue;
+
+    showView(false);
+  </script>
+</body>
+</html>
