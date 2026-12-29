@@ -55,15 +55,15 @@
       min-height: 100dvh;
     }
     .app {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
-      padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 28px);
+      padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 32px);
     }
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .brand {
       display: flex;
@@ -94,6 +94,54 @@
       cursor: pointer;
     }
     .icon-btn:active { opacity: 0.7; }
+
+    /* Segmented Tabs (Книги / Вопросы) */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+    .tab-badge.hidden { display: none; }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -215,6 +263,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       margin-bottom: 10px;
     }
     .section-title {
@@ -234,11 +283,13 @@
       padding: 4px 6px;
       cursor: pointer;
     }
+    .mini-btn:active { opacity: 0.6; }
     .empty {
-      font-size: 13.5px;
+      font-size: 14px;
       color: var(--muted);
       text-align: center;
-      padding: 12px 4px;
+      padding: 18px 8px;
+      line-height: 1.5;
     }
     label.field-label {
       display: block;
@@ -273,6 +324,178 @@
       margin-top: 8px;
       line-height: 1.45;
     }
+
+    /* Notes / Questions Tab */
+    .notes-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+    .book-group {
+      margin-bottom: 18px;
+    }
+    .book-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+    .book-group-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .book-group-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    .batch-gpt-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .batch-gpt-btn:active { opacity: 0.7; }
+
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 10px;
+    }
+    .note-card.is-done {
+      opacity: 0.62;
+    }
+    .note-text {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 8px;
+    }
+    .note-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+    .note-excerpt {
+      margin-bottom: 12px;
+    }
+    .note-excerpt summary {
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .note-excerpt summary::-webkit-details-marker { display: none; }
+    .note-excerpt summary::before {
+      content: "▸";
+      font-size: 11px;
+      transition: transform 0.15s;
+    }
+    .note-excerpt[open] summary::before {
+      transform: rotate(90deg);
+    }
+    .note-excerpt-body {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-left: 2.5px solid var(--border);
+      border-radius: 0 9px 9px 0;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--muted);
+    }
+    .note-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .gpt-btn {
+      flex: 1;
+      min-width: 155px;
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .gpt-btn:active { opacity: 0.8; }
+    .act-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .act-btn:active { opacity: 0.7; }
+    .act-btn.danger {
+      color: var(--muted);
+      padding: 10px 11px;
+    }
+    .archive-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 8px;
+      margin-bottom: 10px;
+      width: 100%;
+    }
   </style>
 </head>
 <body>
@@ -293,7 +516,7 @@
     <!-- Setup / Settings Card -->
     <section class="card hidden" id="settingsCard">
       <div class="section-head">
-        <span class="section-title">Подключение к очереди</span>
+        <span class="section-title">Подключение к Kindle</span>
         <button class="mini-btn hidden" id="closeSettingsBtn">Закрыть</button>
       </div>
       <label class="field-label" for="repoInput">Приватный репозиторий</label>
@@ -307,60 +530,97 @@
       <div class="status" id="settingsStatus"></div>
     </section>
 
-    <!-- Main Upload Card -->
+    <!-- Main App View -->
     <main id="mainView" class="hidden">
-      <section class="card">
-        <label class="dropzone" id="dropzone" for="fileInput">
-          <div class="dropzone-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-          </div>
-          <div class="dropzone-title">Выбрать книгу</div>
-          <div class="dropzone-sub">EPUB, FB2, MOBI, PDF · можно несколько</div>
-          <input type="file" id="fileInput" multiple accept=".epub,.fb2,.mobi,.azw3,.pdf,.txt,application/epub+zip">
-        </label>
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" id="tabNotesBtn" role="tab" aria-selected="true">
+          <span>Вопросы</span>
+          <span class="tab-badge hidden" id="notesBadge">0</span>
+        </button>
+        <button class="tab-btn" id="tabBooksBtn" role="tab" aria-selected="false">
+          <span>Книги</span>
+        </button>
+      </nav>
 
-        <div class="file-list" id="selectedList"></div>
-        <button class="btn" id="sendBtn" disabled>Отправить на Kindle</button>
-        <div class="status" id="uploadStatus"></div>
-      </section>
-
-      <section class="card">
-        <div class="section-head">
-          <span class="section-title">В очереди на Kindle</span>
-          <button class="mini-btn" id="refreshBtn">Обновить</button>
+      <!-- TAB 1: READING QUESTIONS & 1-CLICK CHATGPT -->
+      <section id="notesPane">
+        <div class="notes-toolbar">
+          <span class="section-title">Заметки с Kindle</span>
+          <button class="mini-btn" id="refreshNotesBtn">Обновить</button>
         </div>
-        <div id="queueList" class="file-list">
-          <div class="empty">Загрузка…</div>
+        <div class="status" id="notesStatus" style="margin-top:0; margin-bottom:12px;"></div>
+        <div id="notesList">
+          <div class="card"><div class="empty">Загружаю заметки…</div></div>
         </div>
-      </section>
-
-      <section class="card">
-        <div class="section-head" style="margin-bottom: 6px;">
-          <span class="section-title">Отправка в 1 тап из Telegram</span>
+        <div id="archiveWrap" class="hidden">
+          <button class="archive-toggle" id="archiveToggleBtn" type="button">
+            <span id="archiveToggleLabel">Разобрано (0)</span>
+            <span id="archiveArrow">▸</span>
+          </button>
+          <div id="archiveList" class="hidden"></div>
         </div>
-        <p class="hint" style="margin-top: 0;">
-          Установи быструю команду Apple — и в меню <strong>«Поделиться»</strong> у любой книги в Telegram появится пункт <strong>«Отправить на Kindle»</strong> (минуя сохранение в Файлы и браузер).
+        <p class="foot-note">
+          Свайп вверх на Kindle открывает быструю заметку — она привязывает страницу и контекст и прилетает сюда при включении Wi-Fi.
         </p>
-        <a class="btn btn-ghost" href="SendToKindle.shortcut" style="display:block; text-align:center; text-decoration:none; margin-top: 12px;">
-          Скачать команду для iPhone (.shortcut)
-        </a>
       </section>
 
-      <p class="foot-note">
-        Включи Wi-Fi на Kindle — книги автоматически скачаются на полку и исчезнут из очереди.
-      </p>
+      <!-- TAB 2: SEND BOOKS TO KINDLE -->
+      <section id="booksPane" class="hidden">
+        <section class="card">
+          <label class="dropzone" id="dropzone" for="fileInput">
+            <div class="dropzone-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <div class="dropzone-title">Выбрать книгу</div>
+            <div class="dropzone-sub">EPUB, FB2, MOBI, PDF · можно несколько</div>
+            <input type="file" id="fileInput" multiple accept=".epub,.fb2,.mobi,.azw3,.pdf,.txt,application/epub+zip">
+          </label>
+
+          <div class="file-list" id="selectedList"></div>
+          <button class="btn" id="sendBtn" disabled>Отправить на Kindle</button>
+          <div class="status" id="uploadStatus"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <span class="section-title">В очереди на Kindle</span>
+            <button class="mini-btn" id="refreshBtn">Обновить</button>
+          </div>
+          <div id="queueList" class="file-list">
+            <div class="empty">Загрузка…</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head" style="margin-bottom: 6px;">
+            <span class="section-title">Отправка в 1 тап из Telegram</span>
+          </div>
+          <p class="hint" style="margin-top: 0;">
+            Установи быструю команду Apple — и в меню <strong>«Поделиться»</strong> у любой книги в Telegram появится пункт <strong>«Отправить на Kindle»</strong> (минуя сохранение в Файлы и браузер).
+          </p>
+          <a class="btn btn-ghost" href="SendToKindle.shortcut" style="display:block; text-align:center; text-decoration:none; margin-top: 12px;">
+            Скачать команду для iPhone (.shortcut)
+          </a>
+        </section>
+
+        <p class="foot-note">
+          Включи Wi-Fi на Kindle — книги автоматически скачаются на полку и исчезнут из очереди.
+        </p>
+      </section>
     </main>
   </div>
 
   <script>
     const DEFAULT_REPO = "buzulutskiy/kindle-inbox";
     const INBOX_DIR = "inbox";
+    const NOTES_PATH = "notes/notes.json";
     const LS_REPO = "kindle_drop_repo";
     const LS_TOKEN = "kindle_drop_token";
+    const LS_TAB = "kindle_drop_tab";
 
     const $ = (id) => document.getElementById(id);
     const settingsCard = $("settingsCard");
@@ -371,6 +631,22 @@
     const tokenInput = $("tokenInput");
     const saveSettingsBtn = $("saveSettingsBtn");
     const settingsStatus = $("settingsStatus");
+
+    const tabNotesBtn = $("tabNotesBtn");
+    const tabBooksBtn = $("tabBooksBtn");
+    const notesBadge = $("notesBadge");
+    const notesPane = $("notesPane");
+    const booksPane = $("booksPane");
+
+    const notesList = $("notesList");
+    const notesStatus = $("notesStatus");
+    const refreshNotesBtn = $("refreshNotesBtn");
+    const archiveWrap = $("archiveWrap");
+    const archiveToggleBtn = $("archiveToggleBtn");
+    const archiveToggleLabel = $("archiveToggleLabel");
+    const archiveArrow = $("archiveArrow");
+    const archiveList = $("archiveList");
+
     const dropzone = $("dropzone");
     const fileInput = $("fileInput");
     const selectedList = $("selectedList");
@@ -380,6 +656,9 @@
     const refreshBtn = $("refreshBtn");
 
     let pendingFiles = [];
+    let notesState = { notes: [], sha: null };
+    let archiveOpen = false;
+    let activeTab = "notes";
 
     function getConfig() {
       return {
@@ -408,9 +687,23 @@
       return path.split("/").map(encodeURIComponent).join("/");
     }
 
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\s+/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
     async function ghFetch(apiPath, opts = {}) {
       const { token } = getConfig();
-      const res = await fetch(`https://api.github.com${apiPath}`, {
+      return fetch(`https://api.github.com${apiPath}`, {
         ...opts,
         headers: {
           "Accept": "application/vnd.github+json",
@@ -419,7 +712,6 @@
           ...(opts.headers || {}),
         },
       });
-      return res;
     }
 
     function fileToBase64(file) {
@@ -435,6 +727,328 @@
       });
     }
 
+    // =========================================================================
+    // TABS
+    // =========================================================================
+    function setTab(tab, updateHash = true) {
+      activeTab = (tab === "books") ? "books" : "notes";
+      localStorage.setItem(LS_TAB, activeTab);
+      tabNotesBtn.classList.toggle("active", activeTab === "notes");
+      tabNotesBtn.setAttribute("aria-selected", String(activeTab === "notes"));
+      tabBooksBtn.classList.toggle("active", activeTab === "books");
+      tabBooksBtn.setAttribute("aria-selected", String(activeTab === "books"));
+      notesPane.classList.toggle("hidden", activeTab !== "notes");
+      booksPane.classList.toggle("hidden", activeTab !== "books");
+      if (updateHash) {
+        const desiredHash = activeTab === "notes" ? "#notes" : "#books";
+        if (location.hash !== desiredHash) {
+          history.replaceState(null, "", location.pathname + location.search + desiredHash);
+        }
+      }
+      if (getConfig().token) {
+        if (activeTab === "notes") loadNotes();
+        else loadQueue();
+      }
+    }
+
+    // =========================================================================
+    // NOTES & 1-CLICK CHATGPT PROMPT BUILDER
+    // =========================================================================
+    function buildSinglePrompt(n, includeExcerpt = true) {
+      const bookPart = n.author ? `«${n.book}» (${n.author})` : `«${n.book}»`;
+      const locParts = [];
+      if (n.chapter) locParts.push(n.chapter);
+      if (n.page) locParts.push(`стр. ${n.page}` + (n.percent ? ` (${n.percent}%)` : ""));
+      const locStr = locParts.length ? `, ${locParts.join(", ")}` : "";
+
+      let p = `Читаю книгу ${bookPart}${locStr}.\n\nМой вопрос: ${n.note}`;
+      if (includeExcerpt && n.excerpt) {
+        p += `\n\nКонтекст со страницы:\n«${n.excerpt}»`;
+      }
+      p += `\n\nОбъясни кратко, ясно и интересно на русском языке. Без спойлеров о дальнейших событиях книги.`;
+      return p;
+    }
+
+    function buildBatchPrompt(book, author, items) {
+      const bookPart = author ? `«${book}» (${author})` : `«${book}»`;
+      const lines = [`Читаю книгу ${bookPart}. По ходу чтения у меня накопилось несколько вопросов:`];
+      items.forEach((n, idx) => {
+        const meta = [n.chapter, n.page ? `стр. ${n.page}` : ""].filter(Boolean).join(", ");
+        const header = `${idx + 1}. ${n.note}` + (meta ? ` (${meta})` : "");
+        lines.push(header);
+        if (n.excerpt && items.length <= 5) {
+          const shortEx = n.excerpt.length > 180 ? n.excerpt.slice(0, 180).trim() + "…" : n.excerpt;
+          lines.push(`   Контекст: «${shortEx}»`);
+        }
+      });
+      lines.push("\nРазбери каждый пункт по порядку — кратко, ясно и интересно на русском языке, без спойлеров о дальнейших событиях книги.");
+      return lines.join("\n");
+    }
+
+    function chatGptUrl(prompt) {
+      // Keep URL comfortably within Safari/iOS Universal Link limits
+      let safePrompt = prompt;
+      if (encodeURIComponent(safePrompt).length > 5200) {
+        safePrompt = prompt.slice(0, 1400) + "…";
+      }
+      return `https://chatgpt.com/?q=${encodeURIComponent(safePrompt)}`;
+    }
+
+    async function copyText(text, btn) {
+      try {
+        await navigator.clipboard.writeText(text);
+        const prev = btn.textContent;
+        btn.textContent = "Скопировано ✓";
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      } catch {
+        setStatus(notesStatus, "Не удалось скопировать в буфер", "err");
+      }
+    }
+
+    async function saveNotesToGitHub(nextNotes, commitMsg) {
+      const { repo } = getConfig();
+      const payloadObj = {
+        version: 1,
+        updated_at: new Date().toISOString().slice(0, 16).replace("T", " "),
+        notes: nextNotes,
+      };
+      const body = {
+        message: commitMsg || "Update reading notes",
+        content: utf8ToBase64(JSON.stringify(payloadObj)),
+        ...(notesState.sha ? { sha: notesState.sha } : {}),
+      };
+      const res = await ghFetch(`/repos/${repo}/contents/${encodePath(NOTES_PATH)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`Ошибка сохранения (${res.status}): ${txt.slice(0, 100)}`);
+      }
+      const data = await res.json();
+      notesState.notes = nextNotes;
+      notesState.sha = data.content && data.content.sha ? data.content.sha : notesState.sha;
+      renderNotes();
+    }
+
+    function makeNoteCard(n) {
+      const card = document.createElement("div");
+      card.className = "note-card" + (n.done ? " is-done" : "");
+
+      const textEl = document.createElement("div");
+      textEl.className = "note-text";
+      textEl.textContent = n.note || "";
+      card.appendChild(textEl);
+
+      const metaParts = [];
+      if (n.chapter) metaParts.push(n.chapter);
+      if (n.page) metaParts.push(`стр. ${n.page}` + (n.percent ? ` (${n.percent}%)` : ""));
+      if (n.created_at) metaParts.push(n.created_at);
+      if (metaParts.length) {
+        const metaEl = document.createElement("div");
+        metaEl.className = "note-meta";
+        metaEl.textContent = metaParts.join(" · ");
+        card.appendChild(metaEl);
+      }
+
+      if (n.excerpt) {
+        const det = document.createElement("details");
+        det.className = "note-excerpt";
+        const sum = document.createElement("summary");
+        sum.textContent = "Контекст со страницы";
+        const body = document.createElement("div");
+        body.className = "note-excerpt-body";
+        body.textContent = n.excerpt;
+        det.appendChild(sum);
+        det.appendChild(body);
+        card.appendChild(det);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "note-actions";
+
+      const prompt = buildSinglePrompt(n, true);
+
+      const gptLink = document.createElement("a");
+      gptLink.className = "gpt-btn";
+      gptLink.href = chatGptUrl(prompt);
+      gptLink.target = "_blank";
+      gptLink.rel = "noopener";
+      gptLink.innerHTML = `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"></path>
+        </svg>
+        <span>Спросить ChatGPT</span>
+      `;
+      actions.appendChild(gptLink);
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "act-btn";
+      copyBtn.textContent = "Копировать";
+      copyBtn.onclick = () => copyText(prompt, copyBtn);
+      actions.appendChild(copyBtn);
+
+      const doneBtn = document.createElement("button");
+      doneBtn.type = "button";
+      doneBtn.className = "act-btn";
+      doneBtn.textContent = n.done ? "Вернуть" : "✓";
+      doneBtn.title = n.done ? "Вернуть в активные" : "Отметить как разобранное";
+      doneBtn.onclick = async () => {
+        card.style.opacity = "0.45";
+        try {
+          const updated = notesState.notes.map(item =>
+            item.id === n.id ? { ...item, done: !item.done } : item
+          );
+          await saveNotesToGitHub(updated, n.done ? "Reopen note" : "Mark note done");
+          setStatus(notesStatus, "");
+        } catch (e) {
+          card.style.opacity = "1";
+          setStatus(notesStatus, e.message, "err");
+        }
+      };
+      actions.appendChild(doneBtn);
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "act-btn danger";
+      delBtn.textContent = "×";
+      delBtn.title = "Удалить заметку";
+      delBtn.onclick = async () => {
+        card.style.opacity = "0.35";
+        try {
+          const updated = notesState.notes.filter(item => item.id !== n.id);
+          await saveNotesToGitHub(updated, "Delete note");
+          setStatus(notesStatus, "");
+        } catch (e) {
+          card.style.opacity = "1";
+          setStatus(notesStatus, e.message, "err");
+        }
+      };
+      actions.appendChild(delBtn);
+
+      card.appendChild(actions);
+      return card;
+    }
+
+    function renderNotes() {
+      const all = Array.isArray(notesState.notes) ? notesState.notes : [];
+      const active = all.filter(n => !n.done);
+      const done = all.filter(n => n.done);
+
+      notesBadge.textContent = String(active.length);
+      notesBadge.classList.toggle("hidden", active.length === 0);
+
+      notesList.innerHTML = "";
+      if (active.length === 0) {
+        notesList.innerHTML = `
+          <div class="card">
+            <div class="empty">
+              Пока нет новых вопросов.<br>
+              Свайпни снизу вверх во время чтения на Kindle — заметка появится здесь, как только включишь Wi-Fi.
+            </div>
+          </div>
+        `;
+      } else {
+        // Group active notes by book (preserving newest-first book order)
+        const groups = [];
+        const byBook = new Map();
+        for (const n of active) {
+          const key = n.book || "Без названия";
+          if (!byBook.has(key)) {
+            const g = { book: key, author: n.author || "", items: [] };
+            byBook.set(key, g);
+            groups.push(g);
+          }
+          byBook.get(key).items.push(n);
+        }
+
+        for (const g of groups) {
+          const wrap = document.createElement("div");
+          wrap.className = "book-group";
+
+          const head = document.createElement("div");
+          head.className = "book-group-head";
+
+          const titleWrap = document.createElement("div");
+          titleWrap.style.minWidth = "0";
+          const titleEl = document.createElement("div");
+          titleEl.className = "book-group-title";
+          titleEl.textContent = g.book;
+          titleWrap.appendChild(titleEl);
+          if (g.author) {
+            const subEl = document.createElement("div");
+            subEl.className = "book-group-sub";
+            subEl.textContent = g.author;
+            titleWrap.appendChild(subEl);
+          }
+          head.appendChild(titleWrap);
+
+          if (g.items.length >= 2) {
+            const batchLink = document.createElement("a");
+            batchLink.className = "batch-gpt-btn";
+            batchLink.href = chatGptUrl(buildBatchPrompt(g.book, g.author, g.items));
+            batchLink.target = "_blank";
+            batchLink.rel = "noopener";
+            batchLink.textContent = `Все в ChatGPT (${g.items.length}) ↗`;
+            head.appendChild(batchLink);
+          }
+          wrap.appendChild(head);
+
+          for (const n of g.items) {
+            wrap.appendChild(makeNoteCard(n));
+          }
+          notesList.appendChild(wrap);
+        }
+      }
+
+      if (done.length > 0) {
+        archiveWrap.classList.remove("hidden");
+        archiveToggleLabel.textContent = `Разобрано (${done.length})`;
+        archiveArrow.textContent = archiveOpen ? "▾" : "▸";
+        archiveList.classList.toggle("hidden", !archiveOpen);
+        archiveList.innerHTML = "";
+        if (archiveOpen) {
+          for (const n of done) {
+            archiveList.appendChild(makeNoteCard(n));
+          }
+        }
+      } else {
+        archiveWrap.classList.add("hidden");
+        archiveList.innerHTML = "";
+      }
+    }
+
+    async function loadNotes() {
+      const { repo, token } = getConfig();
+      if (!token) return;
+      notesList.innerHTML = `<div class="card"><div class="empty">Загружаю заметки…</div></div>`;
+      setStatus(notesStatus, "");
+      try {
+        const res = await ghFetch(`/repos/${repo}/contents/${encodePath(NOTES_PATH)}?t=${Date.now()}`);
+        if (res.status === 404) {
+          notesState = { notes: [], sha: null };
+          renderNotes();
+          return;
+        }
+        if (!res.ok) throw new Error(`Ошибка GitHub (${res.status})`);
+        const data = await res.json();
+        const raw = data.content ? base64ToUtf8(data.content) : "";
+        const parsed = raw ? JSON.parse(raw) : { notes: [] };
+        notesState = {
+          notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+          sha: data.sha || null,
+        };
+        renderNotes();
+      } catch (e) {
+        notesList.innerHTML = `<div class="card"><div class="empty">Не удалось загрузить заметки: ${e.message}</div></div>`;
+      }
+    }
+
+    // =========================================================================
+    // BOOKS TAB (existing Kindle Drop uploader & queue)
+    // =========================================================================
     function renderSelected() {
       selectedList.innerHTML = "";
       pendingFiles.forEach((f, idx) => {
@@ -540,7 +1154,6 @@
           const fullPath = `${INBOX_DIR}/${safeName}`;
           const content = await fileToBase64(f);
 
-          // Check if file already exists to include sha
           let sha;
           const chk = await ghFetch(`/repos/${repo}/contents/${encodePath(fullPath)}`);
           if (chk.ok) {
@@ -581,6 +1194,9 @@
       }
     }
 
+    // =========================================================================
+    // INIT & NAVIGATION
+    // =========================================================================
     function showView(openSettings = false) {
       const { repo, token } = getConfig();
       repoInput.value = repo;
@@ -593,21 +1209,37 @@
       } else {
         settingsCard.classList.add("hidden");
         mainView.classList.remove("hidden");
-        loadQueue();
+        setTab(activeTab, false);
       }
     }
 
-    // Also support one-tap setup URL hash: #token=...&repo=... (stripped immediately from URL bar)
-    (function checkHashSetup() {
-      if (location.hash && location.hash.includes("token=")) {
-        const params = new URLSearchParams(location.hash.slice(1));
+    // One-tap setup URL hash: #token=...&repo=... (stripped immediately from URL bar)
+    (function checkInitialHash() {
+      const h = location.hash || "";
+      if (h.includes("token=")) {
+        const params = new URLSearchParams(h.slice(1));
         const t = params.get("token");
         const r = params.get("repo");
         if (t) localStorage.setItem(LS_TOKEN, t.trim());
         if (r) localStorage.setItem(LS_REPO, r.trim());
         history.replaceState(null, "", location.pathname + location.search);
       }
+      if (h === "#books") {
+        activeTab = "books";
+      } else if (h === "#notes") {
+        activeTab = "notes";
+      } else {
+        activeTab = localStorage.getItem(LS_TAB) || "notes";
+      }
     })();
+
+    tabNotesBtn.onclick = () => setTab("notes");
+    tabBooksBtn.onclick = () => setTab("books");
+    refreshNotesBtn.onclick = loadNotes;
+    archiveToggleBtn.onclick = () => {
+      archiveOpen = !archiveOpen;
+      renderNotes();
+    };
 
     settingsBtn.onclick = () => showView(settingsCard.classList.contains("hidden"));
     closeSettingsBtn.onclick = () => showView(false);
