@@ -95,10 +95,10 @@
     }
     .icon-btn:active { opacity: 0.7; }
 
-    /* Segmented Tabs (Книги / Вопросы) */
+    /* Segmented Tabs (Вопросы / Дневник / Книги) */
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 4px;
       padding: 4px;
       background: var(--surface-soft);
@@ -111,15 +111,15 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 14.5px;
+      font-size: 13.5px;
       font-weight: 600;
-      padding: 10px 12px;
+      padding: 10px 8px;
       border-radius: 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 5px;
       transition: background 0.15s, color 0.15s;
     }
     .tab-btn.active {
@@ -496,6 +496,111 @@
       margin-bottom: 10px;
       width: 100%;
     }
+
+    /* Reading Diary Tab */
+    .diary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .diary-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .diary-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+    .diary-author {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .star-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .star-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 20px;
+      line-height: 1;
+      padding: 2px;
+      cursor: pointer;
+    }
+    .star-btn.empty { color: var(--border); }
+    .diary-review {
+      padding: 11px 13px;
+      background: var(--bg);
+      border-left: 2.5px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+    }
+    .review-editor textarea {
+      width: 100%;
+      min-height: 82px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.45;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+    .fav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .fav-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+    }
+    .fav-chip-title {
+      font-weight: 500;
+      min-width: 0;
+      flex: 1;
+    }
+    .fav-chip-pg {
+      font-size: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .fav-rm {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -537,6 +642,10 @@
           <span>Вопросы</span>
           <span class="tab-badge hidden" id="notesBadge">0</span>
         </button>
+        <button class="tab-btn" id="tabDiaryBtn" role="tab" aria-selected="false">
+          <span>Дневник</span>
+          <span class="tab-badge hidden" id="diaryBadge">0</span>
+        </button>
         <button class="tab-btn" id="tabBooksBtn" role="tab" aria-selected="false">
           <span>Книги</span>
         </button>
@@ -564,7 +673,22 @@
         </p>
       </section>
 
-      <!-- TAB 2: SEND BOOKS TO KINDLE -->
+      <!-- TAB 2: READING DIARY (FAVORITE STORIES, BOOK RATINGS & REVIEWS) -->
+      <section id="diaryPane" class="hidden">
+        <div class="notes-toolbar">
+          <span class="section-title">Избранное и отзывы</span>
+          <button class="mini-btn" id="refreshDiaryBtn">Обновить</button>
+        </div>
+        <div class="status" id="diaryStatus" style="margin-top:0; margin-bottom:12px;"></div>
+        <div id="diaryList">
+          <div class="card"><div class="empty">Загружаю дневник…</div></div>
+        </div>
+        <p class="foot-note">
+          На Kindle: удерживай произведение в Оглавлении (или нажми ☆ у текущей главы), чтобы отметить ★. Вкладка «Избранное» в Оглавлении — для оценки книги и отзыва.
+        </p>
+      </section>
+
+      <!-- TAB 3: SEND BOOKS TO KINDLE -->
       <section id="booksPane" class="hidden">
         <section class="card">
           <label class="dropzone" id="dropzone" for="fileInput">
@@ -618,6 +742,7 @@
     const DEFAULT_REPO = "buzulutskiy/kindle-inbox";
     const INBOX_DIR = "inbox";
     const NOTES_PATH = "notes/notes.json";
+    const DIARY_PATH = "notes/diary.json";
     const LS_REPO = "kindle_drop_repo";
     const LS_TOKEN = "kindle_drop_token";
     const LS_TAB = "kindle_drop_tab";
@@ -633,9 +758,12 @@
     const settingsStatus = $("settingsStatus");
 
     const tabNotesBtn = $("tabNotesBtn");
+    const tabDiaryBtn = $("tabDiaryBtn");
     const tabBooksBtn = $("tabBooksBtn");
     const notesBadge = $("notesBadge");
+    const diaryBadge = $("diaryBadge");
     const notesPane = $("notesPane");
+    const diaryPane = $("diaryPane");
     const booksPane = $("booksPane");
 
     const notesList = $("notesList");
@@ -647,6 +775,10 @@
     const archiveArrow = $("archiveArrow");
     const archiveList = $("archiveList");
 
+    const diaryList = $("diaryList");
+    const diaryStatus = $("diaryStatus");
+    const refreshDiaryBtn = $("refreshDiaryBtn");
+
     const dropzone = $("dropzone");
     const fileInput = $("fileInput");
     const selectedList = $("selectedList");
@@ -657,6 +789,8 @@
 
     let pendingFiles = [];
     let notesState = { notes: [], sha: null };
+    let diaryState = { books: {}, sha: null };
+    let editingReviewKey = null;
     let archiveOpen = false;
     let activeTab = "notes";
 
@@ -731,22 +865,26 @@
     // TABS
     // =========================================================================
     function setTab(tab, updateHash = true) {
-      activeTab = (tab === "books") ? "books" : "notes";
+      activeTab = (tab === "books" || tab === "diary") ? tab : "notes";
       localStorage.setItem(LS_TAB, activeTab);
       tabNotesBtn.classList.toggle("active", activeTab === "notes");
       tabNotesBtn.setAttribute("aria-selected", String(activeTab === "notes"));
+      tabDiaryBtn.classList.toggle("active", activeTab === "diary");
+      tabDiaryBtn.setAttribute("aria-selected", String(activeTab === "diary"));
       tabBooksBtn.classList.toggle("active", activeTab === "books");
       tabBooksBtn.setAttribute("aria-selected", String(activeTab === "books"));
       notesPane.classList.toggle("hidden", activeTab !== "notes");
+      diaryPane.classList.toggle("hidden", activeTab !== "diary");
       booksPane.classList.toggle("hidden", activeTab !== "books");
       if (updateHash) {
-        const desiredHash = activeTab === "notes" ? "#notes" : "#books";
+        const desiredHash = "#" + activeTab;
         if (location.hash !== desiredHash) {
           history.replaceState(null, "", location.pathname + location.search + desiredHash);
         }
       }
       if (getConfig().token) {
         if (activeTab === "notes") loadNotes();
+        else if (activeTab === "diary") loadDiary();
         else loadQueue();
       }
     }
@@ -1051,6 +1189,301 @@
     }
 
     // =========================================================================
+    // READING DIARY TAB (FAVORITE STORIES, BOOK RATINGS & REVIEWS)
+    // =========================================================================
+    function formatBookShareText(b) {
+      const lines = [];
+      const head = b.author ? `${b.author} — «${b.title}»` : `«${b.title}»`;
+      const stars = b.rating > 0 ? ` ${"★".repeat(b.rating)}${"☆".repeat(5 - b.rating)} (${b.rating}/5)` : "";
+      lines.push(head + stars);
+      if (b.review && b.review.trim()) {
+        lines.push(`\n${b.review.trim()}`);
+      }
+      if (Array.isArray(b.favorites) && b.favorites.length > 0) {
+        lines.push("\nОсобенно понравилось:");
+        for (const f of b.favorites) {
+          lines.push(`★ ${f.title}`);
+        }
+      }
+      return lines.join("\n");
+    }
+
+    function buildDiaryGptPrompt(b) {
+      const head = b.author ? `«${b.title}» (${b.author})` : `«${b.title}»`;
+      const parts = [`Я читаю / прочитал книгу ${head}.`];
+      if (b.rating > 0) parts.push(`Моя оценка: ${b.rating} из 5.`);
+      if (b.review && b.review.trim()) parts.push(`Мои впечатления: ${b.review.trim()}`);
+      if (Array.isArray(b.favorites) && b.favorites.length > 0) {
+        parts.push("Особенно зацепили произведения / главы:\n" + b.favorites.map(f => "• " + f.title).join("\n"));
+      }
+      parts.push("Обсуди со мной, что объединяет эти вещи по настроению и смыслу, и посоветуй 3–5 похожих сильных произведений с таким же живым человеческим нервом (на русском языке, без спойлеров).");
+      return parts.join("\n\n");
+    }
+
+    async function saveDiaryToGitHub(nextBooks, commitMsg) {
+      const { repo } = getConfig();
+      const cleanBooks = {};
+      for (const [k, b] of Object.entries(nextBooks || {})) {
+        const hasR = (Number(b.rating) || 0) > 0;
+        const hasRev = Boolean(b.review && b.review.trim());
+        const hasFav = Array.isArray(b.favorites) && b.favorites.length > 0;
+        if (hasR || hasRev || hasFav) cleanBooks[k] = b;
+      }
+      const payloadObj = {
+        version: 1,
+        updated_at: new Date().toISOString().slice(0, 16).replace("T", " "),
+        books: cleanBooks,
+      };
+      const body = {
+        message: commitMsg || "Update reading diary",
+        content: utf8ToBase64(JSON.stringify(payloadObj)),
+        ...(diaryState.sha ? { sha: diaryState.sha } : {}),
+      };
+      const res = await ghFetch(`/repos/${repo}/contents/${encodePath(DIARY_PATH)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`Ошибка сохранения (${res.status}): ${txt.slice(0, 100)}`);
+      }
+      const data = await res.json();
+      diaryState.books = cleanBooks;
+      diaryState.sha = data.content && data.content.sha ? data.content.sha : diaryState.sha;
+      renderDiary();
+    }
+
+    function renderDiary() {
+      const entries = Object.entries(diaryState.books || {})
+        .map(([k, b]) => ({ ...b, key: b.key || k }))
+        .sort((a, b) => (Number(b.updated_ts) || 0) - (Number(a.updated_ts) || 0));
+
+      diaryBadge.textContent = String(entries.length);
+      diaryBadge.classList.toggle("hidden", entries.length === 0);
+
+      diaryList.innerHTML = "";
+      if (entries.length === 0) {
+        diaryList.innerHTML = `
+          <div class="card">
+            <div class="empty">
+              Дневник пока пуст.<br>
+              Удерживай понравившееся произведение в Оглавлении на Kindle (или нажми ☆ у текущей главы) — оно появится здесь вместе с твоими оценками и отзывами.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      for (const b of entries) {
+        const card = document.createElement("div");
+        card.className = "diary-card";
+
+        const head = document.createElement("div");
+        head.className = "diary-head";
+
+        const meta = document.createElement("div");
+        meta.style.minWidth = "0";
+        const titleEl = document.createElement("div");
+        titleEl.className = "diary-title";
+        titleEl.textContent = b.title || b.key;
+        meta.appendChild(titleEl);
+        if (b.author) {
+          const authEl = document.createElement("div");
+          authEl.className = "diary-author";
+          authEl.textContent = b.author;
+          meta.appendChild(authEl);
+        }
+        head.appendChild(meta);
+
+        // Interactive 1..5 stars
+        const stars = document.createElement("div");
+        stars.className = "star-row";
+        for (let i = 1; i <= 5; i++) {
+          const sBtn = document.createElement("button");
+          sBtn.type = "button";
+          sBtn.className = "star-btn" + (i <= (Number(b.rating) || 0) ? "" : " empty");
+          sBtn.textContent = "★";
+          sBtn.title = `Оценка ${i} из 5`;
+          sBtn.onclick = async () => {
+            const nextRating = (Number(b.rating) === i) ? 0 : i;
+            const nowTs = Math.floor(Date.now() / 1000);
+            const nextBooks = {
+              ...diaryState.books,
+              [b.key]: { ...b, rating: nextRating, updated_ts: nowTs },
+            };
+            try {
+              await saveDiaryToGitHub(nextBooks, `Rate ${b.title}: ${nextRating}/5`);
+              setStatus(diaryStatus, "");
+            } catch (e) {
+              setStatus(diaryStatus, e.message, "err");
+            }
+          };
+          stars.appendChild(sBtn);
+        }
+        head.appendChild(stars);
+        card.appendChild(head);
+
+        // Review display or inline editor
+        if (editingReviewKey === b.key) {
+          const ed = document.createElement("div");
+          ed.className = "review-editor";
+          const ta = document.createElement("textarea");
+          ta.value = b.review || "";
+          ta.placeholder = "Твои впечатления о книге, главная мысль, кому посоветовать…";
+          ed.appendChild(ta);
+
+          const edRow = document.createElement("div");
+          edRow.className = "note-actions";
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "gpt-btn";
+          saveBtn.textContent = "Сохранить отзыв";
+          saveBtn.onclick = async () => {
+            saveBtn.disabled = true;
+            const nowTs = Math.floor(Date.now() / 1000);
+            const nextBooks = {
+              ...diaryState.books,
+              [b.key]: { ...b, review: ta.value.trim(), updated_ts: nowTs },
+            };
+            try {
+              editingReviewKey = null;
+              await saveDiaryToGitHub(nextBooks, `Update review: ${b.title}`);
+              setStatus(diaryStatus, "");
+            } catch (e) {
+              saveBtn.disabled = false;
+              setStatus(diaryStatus, e.message, "err");
+            }
+          };
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "act-btn";
+          cancelBtn.textContent = "Отмена";
+          cancelBtn.onclick = () => { editingReviewKey = null; renderDiary(); };
+          edRow.appendChild(saveBtn);
+          edRow.appendChild(cancelBtn);
+          ed.appendChild(edRow);
+          card.appendChild(ed);
+        } else if (b.review && b.review.trim()) {
+          const revEl = document.createElement("div");
+          revEl.className = "diary-review";
+          revEl.textContent = b.review.trim();
+          card.appendChild(revEl);
+        }
+
+        // Favorite stories/chapters list
+        const favs = Array.isArray(b.favorites) ? b.favorites : [];
+        if (favs.length > 0) {
+          const fl = document.createElement("div");
+          fl.className = "fav-list";
+          for (const f of favs) {
+            const chip = document.createElement("div");
+            chip.className = "fav-chip";
+            const t = document.createElement("span");
+            t.className = "fav-chip-title";
+            t.textContent = "★ " + f.title;
+            chip.appendChild(t);
+            if (f.page) {
+              const pg = document.createElement("span");
+              pg.className = "fav-chip-pg";
+              pg.textContent = "стр. " + f.page;
+              chip.appendChild(pg);
+            }
+            const rm = document.createElement("button");
+            rm.type = "button";
+            rm.className = "fav-rm";
+            rm.textContent = "×";
+            rm.title = "Убрать из избранного";
+            rm.onclick = async () => {
+              const nowTs = Math.floor(Date.now() / 1000);
+              const nextFavs = favs.filter(x => x.title !== f.title);
+              const nextBooks = {
+                ...diaryState.books,
+                [b.key]: { ...b, favorites: nextFavs, updated_ts: nowTs },
+              };
+              try {
+                await saveDiaryToGitHub(nextBooks, `Remove favorite: ${f.title}`);
+              } catch (e) {
+                setStatus(diaryStatus, e.message, "err");
+              }
+            };
+            chip.appendChild(rm);
+            fl.appendChild(chip);
+          }
+          card.appendChild(fl);
+        }
+
+        // Action row: Share/Copy, Edit review, Discuss in ChatGPT
+        const acts = document.createElement("div");
+        acts.className = "note-actions";
+
+        const shareText = formatBookShareText(b);
+        const shareBtn = document.createElement("button");
+        shareBtn.type = "button";
+        shareBtn.className = "gpt-btn";
+        shareBtn.textContent = "Поделиться / Скопировать";
+        shareBtn.onclick = async () => {
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: b.title, text: shareText });
+              return;
+            } catch {}
+          }
+          await copyText(shareText, shareBtn);
+        };
+        acts.appendChild(shareBtn);
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "act-btn";
+        editBtn.textContent = (b.review && b.review.trim()) ? "Отзыв" : "+ Отзыв";
+        editBtn.onclick = () => {
+          editingReviewKey = (editingReviewKey === b.key) ? null : b.key;
+          renderDiary();
+        };
+        acts.appendChild(editBtn);
+
+        const gptBtn = document.createElement("a");
+        gptBtn.className = "act-btn";
+        gptBtn.style.textDecoration = "none";
+        gptBtn.href = chatGptUrl(buildDiaryGptPrompt(b));
+        gptBtn.target = "_blank";
+        gptBtn.rel = "noopener";
+        gptBtn.textContent = "ChatGPT ↗";
+        acts.appendChild(gptBtn);
+
+        card.appendChild(acts);
+        diaryList.appendChild(card);
+      }
+    }
+
+    async function loadDiary() {
+      const { repo, token } = getConfig();
+      if (!token) return;
+      diaryList.innerHTML = `<div class="card"><div class="empty">Загружаю дневник…</div></div>`;
+      setStatus(diaryStatus, "");
+      try {
+        const res = await ghFetch(`/repos/${repo}/contents/${encodePath(DIARY_PATH)}?t=${Date.now()}`);
+        if (res.status === 404) {
+          diaryState = { books: {}, sha: null };
+          renderDiary();
+          return;
+        }
+        if (!res.ok) throw new Error(`Ошибка GitHub (${res.status})`);
+        const data = await res.json();
+        const raw = data.content ? base64ToUtf8(data.content) : "";
+        const parsed = raw ? JSON.parse(raw) : { books: {} };
+        diaryState = {
+          books: (parsed && typeof parsed.books === "object" && !Array.isArray(parsed.books)) ? parsed.books : {},
+          sha: data.sha || null,
+        };
+        renderDiary();
+      } catch (e) {
+        diaryList.innerHTML = `<div class="card"><div class="empty">Не удалось загрузить дневник: ${e.message}</div></div>`;
+      }
+    }
+
+    // =========================================================================
     // BOOKS TAB (existing Kindle Drop uploader & queue)
     // =========================================================================
     function renderSelected() {
@@ -1230,6 +1663,8 @@
       }
       if (h === "#books") {
         activeTab = "books";
+      } else if (h === "#diary") {
+        activeTab = "diary";
       } else if (h === "#notes") {
         activeTab = "notes";
       } else {
@@ -1238,8 +1673,10 @@
     })();
 
     tabNotesBtn.onclick = () => setTab("notes");
+    tabDiaryBtn.onclick = () => setTab("diary");
     tabBooksBtn.onclick = () => setTab("books");
     refreshNotesBtn.onclick = loadNotes;
+    refreshDiaryBtn.onclick = loadDiary;
     archiveToggleBtn.onclick = () => {
       archiveOpen = !archiveOpen;
       renderNotes();
