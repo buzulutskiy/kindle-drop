@@ -754,31 +754,34 @@
     // =========================================================================
     // NOTES & 1-CLICK CHATGPT PROMPT BUILDER
     // =========================================================================
-    function buildSinglePrompt(n, includeExcerpt = true) {
+    function buildSinglePrompt(n, maxExcerptChars = 2200) {
       const bookPart = n.author ? `«${n.book}» (${n.author})` : `«${n.book}»`;
       const locParts = [];
       if (n.chapter) locParts.push(n.chapter);
       if (n.page) locParts.push(`стр. ${n.page}` + (n.percent ? ` (${n.percent}%)` : ""));
       const locStr = locParts.length ? `, ${locParts.join(", ")}` : "";
 
-      let p = `Читаю книгу ${bookPart}${locStr}.\n\nМой вопрос: ${n.note}`;
-      if (includeExcerpt && n.excerpt) {
-        p += `\n\nКонтекст со страницы:\n«${n.excerpt}»`;
+      let p = `Читаю книгу ${bookPart}${locStr}.\n\nМой вопрос (набран наспех на Kindle, возможны опечатки): ${n.note}`;
+      if (maxExcerptChars > 0 && n.excerpt) {
+        const ex = n.excerpt.length > maxExcerptChars
+          ? n.excerpt.slice(0, maxExcerptChars).trim() + "…"
+          : n.excerpt;
+        p += `\n\nТекст текущей страницы для ориентира (если вопрос относится к произведению в целом, а не к этому фрагменту — опирайся на контекст книги):\n«${ex}»`;
       }
-      p += `\n\nОбъясни кратко, ясно и интересно на русском языке. Без спойлеров о дальнейших событиях книги.`;
+      p += `\n\nОтветь кратко, ясно и интересно на русском языке. Без спойлеров о дальнейших событиях книги.`;
       return p;
     }
 
     function buildBatchPrompt(book, author, items) {
       const bookPart = author ? `«${book}» (${author})` : `«${book}»`;
-      const lines = [`Читаю книгу ${bookPart}. По ходу чтения у меня накопилось несколько вопросов:`];
+      const lines = [`Читаю книгу ${bookPart}. По ходу чтения накопилось несколько вопросов (набраны наспех на Kindle, возможны опечатки):`];
       items.forEach((n, idx) => {
         const meta = [n.chapter, n.page ? `стр. ${n.page}` : ""].filter(Boolean).join(", ");
         const header = `${idx + 1}. ${n.note}` + (meta ? ` (${meta})` : "");
         lines.push(header);
-        if (n.excerpt && items.length <= 5) {
-          const shortEx = n.excerpt.length > 180 ? n.excerpt.slice(0, 180).trim() + "…" : n.excerpt;
-          lines.push(`   Контекст: «${shortEx}»`);
+        if (n.excerpt && items.length <= 4) {
+          const shortEx = n.excerpt.length > 220 ? n.excerpt.slice(0, 220).trim() + "…" : n.excerpt;
+          lines.push(`   Страница для ориентира: «${shortEx}»`);
         }
       });
       lines.push("\nРазбери каждый пункт по порядку — кратко, ясно и интересно на русском языке, без спойлеров о дальнейших событиях книги.");
@@ -786,10 +789,10 @@
     }
 
     function chatGptUrl(prompt) {
-      // Keep URL comfortably within Safari/iOS Universal Link limits
+      // Keep URL safely within iOS Safari / ChatGPT Universal Link limits (~5800 encoded chars)
       let safePrompt = prompt;
-      if (encodeURIComponent(safePrompt).length > 5200) {
-        safePrompt = prompt.slice(0, 1400) + "…";
+      if (encodeURIComponent(safePrompt).length > 5600) {
+        safePrompt = prompt.slice(0, 1050).trim() + "…";
       }
       return `https://chatgpt.com/?q=${encodeURIComponent(safePrompt)}`;
     }
@@ -868,11 +871,12 @@
       const actions = document.createElement("div");
       actions.className = "note-actions";
 
-      const prompt = buildSinglePrompt(n, true);
+      const fullPrompt = buildSinglePrompt(n, 2200);
+      const urlPrompt = buildSinglePrompt(n, 850);
 
       const gptLink = document.createElement("a");
       gptLink.className = "gpt-btn";
-      gptLink.href = chatGptUrl(prompt);
+      gptLink.href = chatGptUrl(urlPrompt);
       gptLink.target = "_blank";
       gptLink.rel = "noopener";
       gptLink.innerHTML = `
@@ -887,7 +891,7 @@
       copyBtn.type = "button";
       copyBtn.className = "act-btn";
       copyBtn.textContent = "Копировать";
-      copyBtn.onclick = () => copyText(prompt, copyBtn);
+      copyBtn.onclick = () => copyText(fullPrompt, copyBtn);
       actions.appendChild(copyBtn);
 
       const doneBtn = document.createElement("button");
