@@ -95,11 +95,11 @@
     }
     .icon-btn:active { opacity: 0.7; }
 
-    /* Segmented Tabs (Вопросы / Дневник / Книги) */
+    /* Segmented Tabs (Вопросы / Заметки / Дневник / Книги) */
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 4px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
       padding: 4px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
@@ -111,16 +111,17 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 600;
-      padding: 10px 8px;
+      padding: 10px 4px;
       border-radius: 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       transition: background 0.15s, color 0.15s;
+      min-width: 0;
     }
     .tab-btn.active {
       background: var(--surface);
@@ -131,11 +132,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 6px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 700;
       background: var(--accent);
       color: var(--accent-fg);
@@ -601,6 +602,34 @@
       padding: 2px 4px;
       cursor: pointer;
     }
+    .hl-quote {
+      padding: 10px 12px;
+      background: var(--bg);
+      border-left: 2.5px solid var(--border);
+      border-radius: 0 10px 10px 0;
+      font-size: 14.5px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+    }
+    .hl-note {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.45;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+    }
+    .hl-search {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
@@ -642,6 +671,10 @@
           <span>Вопросы</span>
           <span class="tab-badge hidden" id="notesBadge">0</span>
         </button>
+        <button class="tab-btn" id="tabHighlightsBtn" role="tab" aria-selected="false">
+          <span>Заметки</span>
+          <span class="tab-badge hidden" id="highlightsBadge">0</span>
+        </button>
         <button class="tab-btn" id="tabDiaryBtn" role="tab" aria-selected="false">
           <span>Дневник</span>
           <span class="tab-badge hidden" id="diaryBadge">0</span>
@@ -673,7 +706,23 @@
         </p>
       </section>
 
-      <!-- TAB 2: READING DIARY (FAVORITE STORIES, BOOK RATINGS & REVIEWS) -->
+      <!-- TAB 2: BOOK HIGHLIGHTS & ANNOTATIONS FROM KINDLE -->
+      <section id="highlightsPane" class="hidden">
+        <div class="notes-toolbar">
+          <span class="section-title">Цитаты и заметки из книг</span>
+          <button class="mini-btn" id="refreshHighlightsBtn">Обновить</button>
+        </div>
+        <input class="hl-search" id="hlSearchInput" type="search" placeholder="Поиск по цитатам, заметкам и книгам…">
+        <div class="status" id="highlightsStatus" style="margin-top:0; margin-bottom:12px;"></div>
+        <div id="highlightsList">
+          <div class="card"><div class="empty">Загружаю заметки из книг…</div></div>
+        </div>
+        <p class="foot-note">
+          Все выделенные цитаты и комментарии к ним на Kindle автоматически выгружаются сюда при включении Wi-Fi.
+        </p>
+      </section>
+
+      <!-- TAB 3: READING DIARY (FAVORITE STORIES, BOOK RATINGS & REVIEWS) -->
       <section id="diaryPane" class="hidden">
         <div class="notes-toolbar">
           <span class="section-title">Избранное и отзывы</span>
@@ -742,6 +791,7 @@
     const DEFAULT_REPO = "buzulutskiy/kindle-inbox";
     const INBOX_DIR = "inbox";
     const NOTES_PATH = "notes/notes.json";
+    const HIGHLIGHTS_PATH = "notes/highlights.json";
     const DIARY_PATH = "notes/diary.json";
     const LS_REPO = "kindle_drop_repo";
     const LS_TOKEN = "kindle_drop_token";
@@ -758,11 +808,14 @@
     const settingsStatus = $("settingsStatus");
 
     const tabNotesBtn = $("tabNotesBtn");
+    const tabHighlightsBtn = $("tabHighlightsBtn");
     const tabDiaryBtn = $("tabDiaryBtn");
     const tabBooksBtn = $("tabBooksBtn");
     const notesBadge = $("notesBadge");
+    const highlightsBadge = $("highlightsBadge");
     const diaryBadge = $("diaryBadge");
     const notesPane = $("notesPane");
+    const highlightsPane = $("highlightsPane");
     const diaryPane = $("diaryPane");
     const booksPane = $("booksPane");
 
@@ -774,6 +827,11 @@
     const archiveToggleLabel = $("archiveToggleLabel");
     const archiveArrow = $("archiveArrow");
     const archiveList = $("archiveList");
+
+    const highlightsList = $("highlightsList");
+    const highlightsStatus = $("highlightsStatus");
+    const refreshHighlightsBtn = $("refreshHighlightsBtn");
+    const hlSearchInput = $("hlSearchInput");
 
     const diaryList = $("diaryList");
     const diaryStatus = $("diaryStatus");
@@ -789,6 +847,7 @@
 
     let pendingFiles = [];
     let notesState = { notes: [], sha: null };
+    let highlightsState = { items: [], sha: null };
     let diaryState = { books: {}, sha: null };
     let editingReviewKey = null;
     let archiveOpen = false;
@@ -865,15 +924,18 @@
     // TABS
     // =========================================================================
     function setTab(tab, updateHash = true) {
-      activeTab = (tab === "books" || tab === "diary") ? tab : "notes";
+      activeTab = (tab === "books" || tab === "diary" || tab === "highlights") ? tab : "notes";
       localStorage.setItem(LS_TAB, activeTab);
       tabNotesBtn.classList.toggle("active", activeTab === "notes");
       tabNotesBtn.setAttribute("aria-selected", String(activeTab === "notes"));
+      tabHighlightsBtn.classList.toggle("active", activeTab === "highlights");
+      tabHighlightsBtn.setAttribute("aria-selected", String(activeTab === "highlights"));
       tabDiaryBtn.classList.toggle("active", activeTab === "diary");
       tabDiaryBtn.setAttribute("aria-selected", String(activeTab === "diary"));
       tabBooksBtn.classList.toggle("active", activeTab === "books");
       tabBooksBtn.setAttribute("aria-selected", String(activeTab === "books"));
       notesPane.classList.toggle("hidden", activeTab !== "notes");
+      highlightsPane.classList.toggle("hidden", activeTab !== "highlights");
       diaryPane.classList.toggle("hidden", activeTab !== "diary");
       booksPane.classList.toggle("hidden", activeTab !== "books");
       if (updateHash) {
@@ -884,6 +946,7 @@
       }
       if (getConfig().token) {
         if (activeTab === "notes") loadNotes();
+        else if (activeTab === "highlights") loadHighlights();
         else if (activeTab === "diary") loadDiary();
         else loadQueue();
       }
@@ -1185,6 +1248,166 @@
         renderNotes();
       } catch (e) {
         notesList.innerHTML = `<div class="card"><div class="empty">Не удалось загрузить заметки: ${e.message}</div></div>`;
+      }
+    }
+
+    // =========================================================================
+    // BOOK HIGHLIGHTS & ANNOTATIONS TAB (notes/highlights.json)
+    // =========================================================================
+    function buildHighlightGptPrompt(h) {
+      const bookPart = h.author ? `«${h.book}» (${h.author})` : `«${h.book}»`;
+      const loc = [h.chapter, h.page ? `стр. ${h.page}` : ""].filter(Boolean).join(", ");
+      const lines = [`Читаю книгу ${bookPart}${loc ? ", " + loc : ""}.`];
+      if (h.text) lines.push(`Выделил цитату:\n«${h.text}»`);
+      if (h.note) lines.push(`Моя заметка: ${h.note}`);
+      lines.push("Разбери этот фрагмент и мою мысль кратко, глубоко и без спойлеров о дальнейших событиях книги (на русском языке).");
+      return lines.join("\n\n");
+    }
+
+    function formatHighlightCopy(h) {
+      const parts = [];
+      if (h.text) parts.push(`«${h.text}»`);
+      if (h.note) parts.push(h.note);
+      const src = [h.author, h.book ? `«${h.book}»` : "", h.chapter, h.page ? `стр. ${h.page}` : ""].filter(Boolean).join(" · ");
+      if (src) parts.push("— " + src);
+      return parts.join("\n");
+    }
+
+    function renderHighlights() {
+      const all = Array.isArray(highlightsState.items) ? highlightsState.items : [];
+      highlightsBadge.textContent = String(all.length);
+      highlightsBadge.classList.toggle("hidden", all.length === 0);
+
+      const q = (hlSearchInput.value || "").trim().toLowerCase();
+      const filtered = q
+        ? all.filter(h =>
+            (h.text || "").toLowerCase().includes(q) ||
+            (h.note || "").toLowerCase().includes(q) ||
+            (h.book || "").toLowerCase().includes(q) ||
+            (h.chapter || "").toLowerCase().includes(q)
+          )
+        : all;
+
+      highlightsList.innerHTML = "";
+      if (filtered.length === 0) {
+        highlightsList.innerHTML = `
+          <div class="card">
+            <div class="empty">
+              ${all.length === 0
+                ? "Пока нет выгруженных цитат и заметок.<br>Выдели текст или добавь заметку в книге на Kindle и включи Wi-Fi — всё автоматически появится здесь."
+                : "По этому запросу ничего не нашлось."}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const groups = [];
+      const byBook = new Map();
+      for (const h of filtered) {
+        const key = h.book || "Книга";
+        if (!byBook.has(key)) {
+          const g = { book: key, author: h.author || "", items: [] };
+          byBook.set(key, g);
+          groups.push(g);
+        }
+        byBook.get(key).items.push(h);
+      }
+
+      for (const g of groups) {
+        const wrap = document.createElement("div");
+        wrap.className = "book-group";
+
+        const head = document.createElement("div");
+        head.className = "book-group-head";
+        const tw = document.createElement("div");
+        tw.style.minWidth = "0";
+        const te = document.createElement("div");
+        te.className = "book-group-title";
+        te.textContent = `${g.book} (${g.items.length})`;
+        tw.appendChild(te);
+        if (g.author) {
+          const se = document.createElement("div");
+          se.className = "book-group-sub";
+          se.textContent = g.author;
+          tw.appendChild(se);
+        }
+        head.appendChild(tw);
+        wrap.appendChild(head);
+
+        for (const h of g.items) {
+          const card = document.createElement("div");
+          card.className = "note-card";
+
+          if (h.text) {
+            const qEl = document.createElement("div");
+            qEl.className = "hl-quote";
+            qEl.textContent = `«${h.text}»`;
+            card.appendChild(qEl);
+          }
+          if (h.note) {
+            const nEl = document.createElement("div");
+            nEl.className = "hl-note";
+            nEl.textContent = h.note;
+            card.appendChild(nEl);
+          }
+
+          const meta = [h.chapter, h.page ? `стр. ${h.page}` : "", h.datetime ? h.datetime.slice(0, 16) : ""].filter(Boolean).join(" · ");
+          if (meta) {
+            const mEl = document.createElement("div");
+            mEl.className = "note-meta";
+            mEl.textContent = meta;
+            card.appendChild(mEl);
+          }
+
+          const acts = document.createElement("div");
+          acts.className = "note-actions";
+
+          const gptA = document.createElement("a");
+          gptA.className = "gpt-btn";
+          gptA.href = chatGptUrl(buildHighlightGptPrompt(h));
+          gptA.target = "_blank";
+          gptA.rel = "noopener";
+          gptA.textContent = "Обсудить в ChatGPT ↗";
+          acts.appendChild(gptA);
+
+          const cpBtn = document.createElement("button");
+          cpBtn.type = "button";
+          cpBtn.className = "act-btn";
+          cpBtn.textContent = "Копировать";
+          cpBtn.onclick = () => copyText(formatHighlightCopy(h), cpBtn);
+          acts.appendChild(cpBtn);
+
+          card.appendChild(acts);
+          wrap.appendChild(card);
+        }
+        highlightsList.appendChild(wrap);
+      }
+    }
+
+    async function loadHighlights() {
+      const { repo, token } = getConfig();
+      if (!token) return;
+      highlightsList.innerHTML = `<div class="card"><div class="empty">Загружаю заметки из книг…</div></div>`;
+      setStatus(highlightsStatus, "");
+      try {
+        const res = await ghFetch(`/repos/${repo}/contents/${encodePath(HIGHLIGHTS_PATH)}?t=${Date.now()}`);
+        if (res.status === 404) {
+          highlightsState = { items: [], sha: null };
+          renderHighlights();
+          return;
+        }
+        if (!res.ok) throw new Error(`Ошибка GitHub (${res.status})`);
+        const data = await res.json();
+        const raw = data.content ? base64ToUtf8(data.content) : "";
+        const parsed = raw ? JSON.parse(raw) : { items: [] };
+        highlightsState = {
+          items: Array.isArray(parsed.items) ? parsed.items : [],
+          sha: data.sha || null,
+        };
+        renderHighlights();
+      } catch (e) {
+        highlightsList.innerHTML = `<div class="card"><div class="empty">Не удалось загрузить заметки: ${e.message}</div></div>`;
       }
     }
 
@@ -1663,6 +1886,8 @@
       }
       if (h === "#books") {
         activeTab = "books";
+      } else if (h === "#highlights") {
+        activeTab = "highlights";
       } else if (h === "#diary") {
         activeTab = "diary";
       } else if (h === "#notes") {
@@ -1673,9 +1898,12 @@
     })();
 
     tabNotesBtn.onclick = () => setTab("notes");
+    tabHighlightsBtn.onclick = () => setTab("highlights");
     tabDiaryBtn.onclick = () => setTab("diary");
     tabBooksBtn.onclick = () => setTab("books");
     refreshNotesBtn.onclick = loadNotes;
+    refreshHighlightsBtn.onclick = loadHighlights;
+    hlSearchInput.oninput = renderHighlights;
     refreshDiaryBtn.onclick = loadDiary;
     archiveToggleBtn.onclick = () => {
       archiveOpen = !archiveOpen;
